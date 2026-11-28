@@ -1,7 +1,7 @@
 <img alt="nanake-lab — Nemu &amp; Echo Core, lived memory and quiet continuity" src="./assets/banner.png" width="820">
 
-**Hi, I'm nanake-lab** — 独立开发者 · AI 研究者 · 数字生命探索者<br>
-我在做桌面数字生命 **Nemu** 与经历模型 **Echo Core**，关心真实经历如何在下次回应里起作用。
+**I'm nanake** — 独立开发者 <br>
+我在做的项目：'数字生命' **Nemu** 与 **Echo Core**，关心真实经历如何在下次回应里起作用。
 
 <!-- public-data:start -->
 
