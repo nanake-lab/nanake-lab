@@ -1,4 +1,13 @@
-"""Refresh the profile from GitHub's public repository and contribution data."""
+"""Refresh nanake-lab's GitHub profile from public repository and contribution data.
+
+Design system: Scheme C Dark (Midnight-Violet Observation Journal)
+- Zero external Python dependencies (stdlib + GitHub CLI `gh api`).
+- Strictly excludes private repositories, forks, and the `nanake-lab/nanake-lab` profile repo itself.
+- Generates crisp dark SVG cards with transparent outer corners so they blend cleanly on both
+  GitHub Dark (#0d1117) and GitHub Light (#ffffff).
+"""
+
+from __future__ import annotations
 
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
@@ -6,124 +15,338 @@ from html import escape
 import json
 from pathlib import Path
 import subprocess
+import time
 from urllib.parse import quote
 import xml.etree.ElementTree as ET
 
 OWNER = "nanake-lab"
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
+
 TYPES = {
     "commits": "commitContributionsByRepository",
     "prs": "pullRequestContributionsByRepository",
     "issues": "issueContributionsByRepository",
     "reviews": "pullRequestReviewContributionsByRepository",
 }
-THEMES = {
-    "light": ("#f7f8ff", "#20264a", "#485679", "#345cc4", "#7755bb", "#ced5ea"),
-    "dark": ("#13182b", "#eff1ff", "#b4c0df", "#8eacff", "#bc9cf4", "#394364"),
+
+SANS = "'Inter', 'SF Pro Display', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif"
+SERIF = "'Iowan Old Style', 'Georgia', 'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', serif"
+MONO = "'JetBrains Mono', 'SFMono-Regular', 'Cascadia Mono', 'Consolas', monospace"
+
+# Velvety midnight-violet Scheme C Dark palette (mist blue, pale lavender, cool frost white, slate)
+PALETTE = {
+    "card_bg": "#11131F",
+    "border": "#26293D",
+    "ink": "#EDEFF7",
+    "ink_soft": "#B9BCD0",
+    "muted": "#8B8FA8",
+    "accent": "#A79AD8",      # pale iris lavender
+    "accent2": "#89A9D6",     # mist blue
+    "ring_bg": "#212539",     # visible level-0 bead
+    "heat": ["#212539", "#2E3F5E", "#4E6E9A", "#7E72B0", "#B2A2E2"],
+    "langs": ["#82A2CE", "#A79AD8", "#6F94BE", "#BFB3E4", "#8894B0", "#5E6880"],
 }
 
 
-def api(*args):
-    result = subprocess.run(["gh", "api", *args], check=True, stdout=subprocess.PIPE)
-    return json.loads(result.stdout)
+def api(*args: str, retries: int = 5):
+    for attempt in range(retries):
+        try:
+            result = subprocess.run(["gh", "api", *args], check=True, stdout=subprocess.PIPE)
+            return json.loads(result.stdout)
+        except subprocess.CalledProcessError:
+            if attempt == retries - 1:
+                raise
+            time.sleep(2 * (attempt + 1))
 
 
-def read_projects():
+def fmt_bytes(n: int) -> str:
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.2f} MB"
+    if n >= 1_000:
+        return f"{n / 1_000:.0f} KB"
+    return f"{n} B"
+
+
+def svg_wrap(width: int, height: int, title: str, body: str) -> str:
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" role="img" aria-label="{escape(title, quote=True)}">'
+        f"<title>{escape(title)}</title>"
+        f"{body}"
+        f"</svg>\n"
+    )
+
+
+def write_svg(filename: str, source: str) -> None:
+    ET.fromstring(source)
+    (ASSETS / filename).write_text(source, encoding="utf-8", newline="\n")
+
+
+def read_projects() -> dict[str, dict]:
     pages = api("--paginate", "--slurp", f"users/{OWNER}/repos?type=owner&per_page=100")
-    return {r["name"]: r for page in pages for r in page
-            if r["visibility"] == "public" and not r["fork"] and r["name"] != OWNER}
+    return {
+        r["name"]: r
+        for page in pages
+        for r in page
+        if r.get("visibility") == "public" and not r.get("fork") and r["name"] != OWNER
+    }
 
 
-def read_contributions(start, end):
+def read_contributions(start: datetime, end: datetime):
     fields = " ".join(
         f"{name}(maxRepositories:100) {{ repository {{ nameWithOwner visibility }} contributions {{ totalCount }} }}"
         for name in TYPES.values()
     )
     query = """query($user:String!, $start:DateTime!, $end:DateTime!) {
-      user(login:$user) { contributionsCollection(from:$start, to:$end) { FIELDS } }
+      user(login:$user) {
+        contributionsCollection(from:$start, to:$end) {
+          contributionCalendar {
+            totalContributions
+            weeks {
+              contributionDays {
+                date
+                contributionCount
+              }
+            }
+          }
+          FIELDS
+        }
+      }
     }""".replace("FIELDS", fields)
-    data = api("graphql", "-f", f"query={query}", "-f", f"user={OWNER}",
-               "-f", f"start={start.isoformat()}", "-f", f"end={end.isoformat()}")
-    groups = data["data"]["user"]["contributionsCollection"]
-    counts = defaultdict(Counter)
+
+    data = api(
+        "graphql",
+        "-f", f"query={query}",
+        "-f", f"user={OWNER}",
+        "-f", f"start={start.isoformat()}",
+        "-f", f"end={end.isoformat()}",
+    )
+    cc = data["data"]["user"]["contributionsCollection"]
+
+    counts: dict[str, Counter] = defaultdict(Counter)
     for kind, field in TYPES.items():
-        if len(groups[field]) >= 100:
+        if len(cc[field]) >= 100:
             raise ValueError("Repository limit reached. Check coverage before publishing.")
-        for row in groups[field]:
+        for row in cc[field]:
             repo = row["repository"]
             if repo["visibility"] == "PUBLIC" and repo["nameWithOwner"] != f"{OWNER}/{OWNER}":
                 counts[repo["nameWithOwner"]][kind] += row["contributions"]["totalCount"]
-    return counts
+
+    weeks = cc["contributionCalendar"]["weeks"]
+    all_days = [d for w in weeks for d in w["contributionDays"]]
+    active_days = sum(1 for d in all_days if d["contributionCount"] > 0)
+
+    # Current streak: if today UTC has 0 contributions so far (e.g., 03:27 UTC cron),
+    # allow streak ending yesterday so an active daily streak isn't reset before morning pushes.
+    streak = 0
+    idx = len(all_days) - 1
+    if idx >= 0 and all_days[idx]["contributionCount"] == 0:
+        idx -= 1
+    while idx >= 0 and all_days[idx]["contributionCount"] > 0:
+        streak += 1
+        idx -= 1
+
+    last_7_weeks = weeks[-7:] if len(weeks) >= 7 else weeks
+    calendar_stats = {
+        "total": cc["contributionCalendar"]["totalContributions"],
+        "active_days": active_days,
+        "streak": streak,
+        "last_7_weeks": last_7_weeks,
+    }
+    return counts, calendar_stats
 
 
-def svg(width, height, label, body):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-            f'viewBox="0 0 {width} {height}" role="img"><title>{escape(label)}</title>'
-            f'<g font-family="DejaVu Sans, Arial, sans-serif">{body}</g></svg>\n')
-
-
-def header(colors):
-    bg, fg, muted, blue, violet, line = colors
-    body = f"""
-    <rect x=".5" y=".5" width="719" height="141" rx="16" fill="{bg}" stroke="{line}"/>
-    <text x="32" y="63" font-size="40" font-weight="700" letter-spacing="-1.8" fill="{fg}">nanake-lab</text>
-    <text x="34" y="98" font-size="18" fill="{muted}">Desktop companions &amp; cognitive systems</text>
-    <g fill="none" stroke-width="2" stroke-linecap="round">
-      <path d="M486 71H676 M542 38V104 M611 38V104" stroke="{line}" stroke-dasharray="2 7"/>
-      <path d="M486 71H510 C535 71 521 40 547 40H574 C599 40 594 71 621 71H676" stroke="{blue}"/>
-      <path d="M486 71H529 C553 71 550 102 574 102H594 C620 102 618 71 646 71H676" stroke="{violet}"/>
-    </g>
-    <g fill="{bg}" stroke-width="2.5">
-      <circle cx="486" cy="71" r="4" stroke="{blue}"/>
-      <circle cx="547" cy="40" r="4" stroke="{blue}"/>
-      <circle cx="594" cy="102" r="4" stroke="{violet}"/>
-      <circle cx="676" cy="71" r="5" stroke="{violet}"/>
-    </g>"""
-    return svg(720, 142, OWNER, body)
-
-
-def card(name, lines, details, colors, index):
-    bg, fg, muted, blue, violet, line = colors
-    symbols = [
-        'M0 11H5Q9 11 12 4T19 8T26 11H32',
-        'M0 5H8L17 15H32 M8 5L17 5H32',
-        'M1 4L9 11L1 18 M15 18H31',
+def read_languages(projects: dict[str, dict]) -> tuple[list[dict], int]:
+    totals: Counter = Counter()
+    for repo in projects.values():
+        totals.update(api(f'repos/{repo["full_name"]}/languages'))
+    grand = sum(totals.values())
+    if grand <= 0:
+        return [], 0
+    ranked = totals.most_common(5)
+    items = [
+        {"name": name, "bytes": n, "pct": round(n / grand * 100.0, 1)}
+        for name, n in ranked
     ]
-    body = f"""
-    <rect x=".5" y=".5" width="231" height="133" rx="12" stroke="{line}" fill="{bg}"/>
-    <path d="{symbols[index]}" transform="translate(181 17)" fill="none" stroke="{violet}" stroke-width="2"/>
-    <text x="17" y="40" font-size="24" font-weight="700" fill="{fg}">{escape(name)}</text>
-    <g font-size="14" fill="{muted}">
-      <text x="18" y="67">{escape(lines[0])}</text>
-      <text x="18" y="86">{escape(lines[1])}</text>
-    </g>
-    <path d="M18 99H214" stroke="{line}"/>
-    <text x="18" y="120" font-size="12" font-weight="600" fill="{blue}">{escape(details)}</text>"""
-    return svg(232, 134, name, body)
+    remainder = grand - sum(n for _, n in ranked)
+    if remainder > 0:
+        items.append({"name": "Other", "bytes": remainder, "pct": round(remainder / grand * 100.0, 1)})
+    return items, grand
 
 
-def write_svg(filename, source):
-    ET.fromstring(source)
-    (ASSETS / filename).write_text(source, encoding="utf-8", newline="\n")
+def read_recent_activity(projects: dict[str, dict], limit: int = 4) -> list[dict]:
+    merged: list[dict] = []
+    for name, repo in projects.items():
+        prs = api(f'repos/{repo["full_name"]}/pulls?state=closed&sort=updated&direction=desc&per_page=10')
+        for pr in prs:
+            merged_at = pr.get("merged_at")
+            if not merged_at:
+                continue
+            title = " ".join((pr.get("title") or "").split())
+            title = title.replace("<", "&lt;").replace(">", "&gt;")
+            merged.append({
+                "date": merged_at[:10],
+                "ts": merged_at,
+                "repo": name,
+                "number": pr["number"],
+                "title": title,
+                "url": pr["html_url"],
+            })
+    merged.sort(key=lambda x: x["ts"], reverse=True)
+    return merged[:limit]
 
 
-def language_bar(parts, size):
-    palette = ["#3d63c9", "#627de0", "#846ad0", "#aa86d5", "#c2a6dd", "#929bb1"]
-    segments = []
-    offset = 0
-    for amount, color in zip(parts, palette):
-        width = 720 * amount / size
-        segments.append(f'<rect x="{offset:.3f}" width="{width:.3f}" height="10" fill="{color}"/>')
-        offset += width
-    body = ('<defs><clipPath id="bar"><rect width="720" height="10" rx="5"/></clipPath></defs>'
-            + '<g clip-path="url(#bar)">' + "".join(segments) + '</g>')
-    write_svg("languages.svg", svg(720, 10, "Language shares in listed order", body))
-    return '<img src="./assets/languages.svg" alt="" width="720">'
+def render_stats_svg(commits: int, prs: int, calendar: dict) -> str:
+    p = PALETTE
+    weeks = calendar["last_7_weeks"]
+
+    def heat_color(cnt: int) -> str:
+        if cnt <= 0:
+            return p["heat"][0]
+        if cnt <= 6:
+            return p["heat"][1]
+        if cnt <= 14:
+            return p["heat"][2]
+        if cnt <= 24:
+            return p["heat"][3]
+        return p["heat"][4]
+
+    # Poised 7x7 rounded-square pastel bead matrix (12x12, rx=3.2, right-aligned to x=384)
+    beads = []
+    gx0, gy0 = 272.0, 48.0
+    for wi, wk in enumerate(weeks):
+        for di, day in enumerate(wk["contributionDays"]):
+            bx = gx0 + wi * 16.5
+            by = gy0 + di * 16.2
+            beads.append(
+                f'<rect x="{bx:.1f}" y="{by:.1f}" width="12" height="12" rx="3.2" '
+                f'fill="{heat_color(day["contributionCount"])}"/>'
+            )
+
+    rows = [
+        ("Commits", f"{commits:,}"),
+        ("Pull Requests", f"{prs:,}"),
+        ("Streak", f'{calendar["streak"]} days'),
+        ("Active Days", f'{calendar["active_days"]} days'),
+    ]
+    m_svg = []
+    for idx, (lbl, val) in enumerate(rows):
+        ry = 68 + idx * 26
+        m_svg.append(f'<text x="22" y="{ry}" font-family="{SANS}" font-size="12.5" fill="{p["ink_soft"]}">{lbl}</text>')
+        m_svg.append(
+            f'<text x="228" y="{ry}" text-anchor="end" font-family="{SANS}" '
+            f'font-size="13.2" font-weight="600" fill="{p["ink"]}">{val}</text>'
+        )
+
+    body = (
+        f'<rect x="0.5" y="4.5" width="405" height="167" rx="12" fill="{p["card_bg"]}" stroke="{p["border"]}"/>'
+        f'<text x="22" y="34" font-family="{SERIF}" font-size="16" fill="{p["accent"]}">Activity Notes</text>'
+        f'<text x="384" y="34" text-anchor="end" font-family="{MONO}" font-size="10.2" fill="{p["muted"]}">49-day rhythm</text>'
+        + "".join(m_svg)
+        + "".join(beads)
+    )
+    return svg_wrap(406, 176, f"Activity Notes: {commits} commits, {prs} pull requests, {calendar['streak']}-day streak", body)
 
 
-def project_cards(projects):
-    nemu, qo = projects["nemu"], projects["QO"]
+def render_languages_svg(langs: list[dict], total_bytes: int) -> str:
+    p = PALETTE
+    rows = []
+    for i, item in enumerate(langs[:6]):
+        ry = 58 + i * 19.2
+        col = p["langs"][i % len(p["langs"])]
+        rows.append(
+            f'<text x="22" y="{ry + 1:.1f}" font-family="{SANS}" font-size="11.8" '
+            f'fill="{p["ink_soft"]}">{escape(item["name"])}</text>'
+        )
+        # 10-bead watercolor dot-proportion ledger (40% cap -> 4% per bead for clean differentiation)
+        filled = item["pct"] / 4.0
+        bx0 = 128.0
+        for b in range(10):
+            bx = bx0 + b * 17.5
+            if b + 1 <= filled:
+                fill_c, op = col, "0.95"
+            elif b < filled:
+                fill_c, op = col, "0.50"
+            else:
+                fill_c, op = p["ring_bg"], "1.0"
+            rows.append(
+                f'<rect x="{bx:.1f}" y="{ry - 7.5:.1f}" width="11" height="9" rx="3" '
+                f'fill="{fill_c}" opacity="{op}"/>'
+            )
+        rows.append(
+            f'<text x="384" y="{ry + 1:.1f}" text-anchor="end" font-family="{MONO}" '
+            f'font-size="11.2" fill="{p["ink"]}">{item["pct"]:.1f}%</text>'
+        )
+
+    size_label = fmt_bytes(total_bytes) if total_bytes else "0 B"
+    body = (
+        f'<rect x="0.5" y="4.5" width="405" height="167" rx="12" fill="{p["card_bg"]}" stroke="{p["border"]}"/>'
+        f'<text x="22" y="34" font-family="{SERIF}" font-size="16" fill="{p["accent2"]}">Language Palette</text>'
+        f'<text x="384" y="34" text-anchor="end" font-family="{MONO}" font-size="10.2" fill="{p["muted"]}">{escape(size_label)}</text>'
+        + "".join(rows)
+    )
+    summary = ", ".join(f'{x["name"]} {x["pct"]:.1f}%' for x in langs[:6])
+    return svg_wrap(406, 176, f"Language Palette: {summary}", body)
+
+
+def render_field_note_svg(
+    index: str,
+    title: str,
+    line1: str,
+    line2: str,
+    lang: str,
+    lang_idx: int,
+    meta: str,
+    accent_key: str,
+) -> str:
+    p = PALETTE
+    accent = p[accent_key]
+    lang_col = p["langs"][lang_idx]
+    body = (
+        f'<rect x="0.5" y="4.5" width="267" height="147" rx="12" fill="{p["card_bg"]}" stroke="{p["border"]}"/>'
+        f'<rect x="20" y="4.5" width="38" height="2.4" rx="1.2" fill="{accent}" opacity="0.78"/>'
+        f'<text x="20" y="30" font-family="{MONO}" font-size="10" fill="{p["muted"]}">{escape(index)}</text>'
+        f'<text x="20" y="57" font-family="{SERIF}" font-size="18.5" font-weight="600" fill="{accent}">{escape(title)}</text>'
+        f'<text x="20" y="82" font-family="{SANS}" font-size="12.2" fill="{p["ink_soft"]}">{escape(line1)}</text>'
+        f'<text x="20" y="100" font-family="{SANS}" font-size="12.2" fill="{p["ink_soft"]}">{escape(line2)}</text>'
+        f'<line x1="20" y1="118" x2="248" y2="118" stroke="{p["border"]}" stroke-width="0.9" opacity="0.8"/>'
+        f'<circle cx="24.5" cy="134.5" r="3.8" fill="{lang_col}"/>'
+        f'<text x="34" y="138" font-family="{SANS}" font-size="11" fill="{p["muted"]}">{escape(lang)}</text>'
+        f'<text x="248" y="138" text-anchor="end" font-family="{MONO}" font-size="10.5" fill="{p["muted"]}">{escape(meta)}</text>'
+    )
+    return svg_wrap(268, 156, f"{title} — {line1} {line2} ({meta})", body)
+
+
+def replace_section(text: str, tag: str, content: str) -> str:
+    start_marker = f"<!-- {tag}:start -->"
+    end_marker = f"<!-- {tag}:end -->"
+    before, start, remainder = text.partition(start_marker)
+    _, end, after = remainder.partition(end_marker)
+    if not start or not end:
+        raise ValueError(f"README update markers missing for '{tag}'.")
+    return f"{before}{start}\n\n{content}\n\n{end}{after}"
+
+
+def main() -> None:
+    end = datetime.now(timezone.utc).replace(microsecond=0)
+    start = (end - timedelta(days=364)).replace(hour=0, minute=0, second=0)
+
+    projects = read_projects()
+    counts, calendar = read_contributions(start, end)
+    langs, total_bytes = read_languages(projects)
+    recent = read_recent_activity(projects, limit=4)
+
+    totals = sum(counts.values(), Counter())
+    ASSETS.mkdir(exist_ok=True)
+
+    # 1. Stats & Languages cards
+    write_svg("stats.svg", render_stats_svg(totals["commits"], totals["prs"], calendar))
+    write_svg("languages.svg", render_languages_svg(langs, total_bytes))
+
+    # 2. Featured Projects & Top Contributions Field Note Triptych
+    nemu = projects["nemu"]
+    qo = projects["QO"]
     docs_path = "docs/echo-core"
     docs = api(f"repos/{OWNER}/nemu/contents/{docs_path}")
     doc_count = sum(f["type"] == "file" and f["name"].endswith(".md") for f in docs)
@@ -131,80 +354,69 @@ def project_cards(projects):
         raise ValueError("Echo Core documentation entry point changed.")
     echo_url = f'{nemu["html_url"]}/tree/{quote(nemu["default_branch"], safe="")}/{docs_path}'
 
-    def repo_details(repo):
-        stars = repo["stargazers_count"]
-        return f'{repo["language"] or "Repository"}  ·  {stars:,} {"star" if stars == 1 else "stars"}'
+    nemu_c = counts[f"{OWNER}/nemu"]
+    qo_c = counts[f"{OWNER}/QO"]
+    nemu_meta = f'{nemu_c["commits"]}c · {nemu_c["prs"]}pr'
+    qo_meta = f'{qo_c["commits"]}c · {qo_c["prs"]}pr'
 
-    items = [
-        ("Nemu", "nemu", nemu["html_url"], ("A desktop companion shaped", "by what she remembers."), repo_details(nemu)),
-        ("Echo Core", "echo-core", echo_url, ("The state, memory and", "permissions inside Nemu."), f"Nemu docs  ·  {doc_count} top-level files"),
-        ("QO", "qo", qo["html_url"], ("One local service for desktop", "and browser agent clients."), repo_details(qo)),
-    ]
-    pictures = []
-    for index, (name, slug, url, lines, detail) in enumerate(items):
-        for mode, colors in THEMES.items():
-            write_svg(f"{slug}-{mode}.svg", card(name, lines, detail, colors, index))
-        alt = escape(f'{name} — {" ".join(lines)} {detail}', quote=True)
-        pictures.append(f'<a href="{url}"><picture><source media="(prefers-color-scheme: dark)" '
-                        f'srcset="./assets/{slug}-dark.svg"><img width="232" alt="{alt}" '
-                        f'src="./assets/{slug}-light.svg"></picture></a>')
-    return "\n".join(pictures)
+    write_svg(
+        "project-nemu.svg",
+        render_field_note_svg(
+            "NOTE 01 · COMPANION", "Nemu",
+            "A desktop companion shaped", "only by what she has lived.",
+            "Rust · Python · TS", 0, nemu_meta, "accent",
+        ),
+    )
+    write_svg(
+        "project-echo.svg",
+        render_field_note_svg(
+            "NOTE 02 · KERNEL", "Echo Core",
+            "Experience & state kernel", "kept outside the LLM.",
+            f"{doc_count} formal specs", 1, "v0.6.4 / v1.0", "accent2",
+        ),
+    )
+    write_svg(
+        "project-qo.svg",
+        render_field_note_svg(
+            "NOTE 03 · SERVICE", "QO",
+            "One local Rust daemon for", "desktop & browser clients.",
+            "Rust · TypeScript", 0, qo_meta, "accent",
+        ),
+    )
 
+    stats_alt = escape(
+        f'Activity Notes — {totals["commits"]} commits, {totals["prs"]} PRs, {calendar["streak"]}-day streak',
+        quote=True,
+    )
+    lang_alt = escape(
+        "Language Palette — " + ", ".join(f'{x["name"]} {x["pct"]:.1f}%' for x in langs[:6]),
+        quote=True,
+    )
 
-def build_report(projects, counts, start, end):
-    totals = sum(counts.values(), Counter())
-    stars = sum(r["stargazers_count"] for r in projects.values())
-    languages = Counter()
-    for repo in projects.values():
-        languages.update(api(f'repos/{repo["full_name"]}/languages'))
-    size = sum(languages.values())
-    ranked = languages.most_common(5)
-    labels = [f"**{name}** {n / size:.1%}" for name, n in ranked]
-    parts = [n for _, n in ranked]
-    if len(languages) > len(ranked):
-        remainder = size - sum(parts)
-        parts.append(remainder)
-        labels.append(f"Other {remainder / size:.1%}")
-    ranked_repos = sorted(counts, key=lambda name: (-counts[name].total(), name.lower()))[:5]
-    table = ["| Repository | Commits | PRs | Issues | Reviews |",
-             "| :--- | ---: | ---: | ---: | ---: |"]
-    for name in ranked_repos:
-        c = counts[name]
-        table.append(f"| [{name}](https://github.com/{name}) | {c['commits']:,} | {c['prs']:,} | {c['issues']:,} | {c['reviews']:,} |")
-
-    return "\n\n".join([
-        project_cards(projects),
-        "## GitHub stats",
-        f"**{stars:,}** stars received across my public, non-fork project repositories.",
-        f"**{totals['commits']:,}** commits · **{totals['prs']:,}** pull requests · "
-        f"**{totals['issues']:,}** issues opened · **{totals['reviews']:,}** pull request reviews",
-        f"Public contributions credited by GitHub, {start:%d %b %Y} – {end:%d %b %Y} UTC. "
-        "This profile repository is excluded throughout.",
-        "### Top contributions",
-        "Public repositories ranked by the sum of the four contribution types.",
-        "\n".join(table) if ranked_repos else "No public contributions in this period.",
-        "### Most used languages",
-        language_bar(parts, size) + "\n\n" + " · ".join(labels) if size else "GitHub has not reported any language bytes yet.",
-        f"Share of language bytes in my {len(projects)} public, non-fork project repositories, "
-        f"as measured by GitHub Linguist. Updated {end:%d %b %Y} UTC.",
+    public_data_block = "\n\n".join([
+        f'<img alt="{stats_alt}" src="./assets/stats.svg" width="406">&#160; '
+        f'<img alt="{lang_alt}" src="./assets/languages.svg" width="406">',
+        "### Featured Projects & Top Contributions",
+        (
+            f'<p align="center">'
+            f'<a href="{nemu["html_url"]}"><img alt="Nemu — {nemu_meta}" src="./assets/project-nemu.svg" width="268"></a>&#160; '
+            f'<a href="{echo_url}"><img alt="Echo Core — {doc_count} formal specs" src="./assets/project-echo.svg" width="268"></a>&#160; '
+            f'<a href="{qo["html_url"]}"><img alt="QO — {qo_meta}" src="./assets/project-qo.svg" width="268"></a>'
+            f"</p>"
+        ),
     ])
 
+    recent_lines = [
+        f'- `{it["date"]}` — [{it["repo"]}#{it["number"]}]({it["url"]}) · {it["title"]}'
+        for it in recent
+    ]
+    recent_block = "\n".join(recent_lines) if recent_lines else "_No recent public merged pull requests._"
 
-def main():
-    end = datetime.now(timezone.utc).replace(microsecond=0)
-    start = (end - timedelta(days=364)).replace(hour=0, minute=0, second=0)
-    projects = read_projects()
-    counts = read_contributions(start, end)
-    ASSETS.mkdir(exist_ok=True)
-    for mode, colors in THEMES.items():
-        write_svg(f"header-{mode}.svg", header(colors))
-    report = build_report(projects, counts, start, end)
-    readme = ROOT / "README.md"
-    before, marker, remainder = readme.read_text(encoding="utf-8").partition("<!-- public-data:start -->")
-    _, closing, after = remainder.partition("<!-- public-data:end -->")
-    if not marker or not closing:
-        raise ValueError("README update markers missing.")
-    readme.write_text(f"{before}{marker}\n\n{report}\n\n{closing}{after}", encoding="utf-8", newline="\n")
+    readme_path = ROOT / "README.md"
+    readme = readme_path.read_text(encoding="utf-8")
+    readme = replace_section(readme, "public-data", public_data_block)
+    readme = replace_section(readme, "recent-activity", recent_block)
+    readme_path.write_text(readme, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

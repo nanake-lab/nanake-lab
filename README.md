@@ -1,43 +1,31 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/header-dark.svg">
-  <img alt="nanake-lab" src="./assets/header-light.svg" width="720">
-</picture>
+<img alt="nanake-lab — Nemu &amp; Echo Core, lived memory and quiet continuity" src="./assets/banner.png" width="820">
 
-I’m building **Nemu**, a desktop companion. The question behind it is simple: after a conversation ends, what should she remember, and how will it change the next one? I work on **Echo Core**, the part of Nemu that keeps that history and makes each change traceable.
-
-我在做桌面伙伴 Nemu。我最关心的是，她下一次回应时，过去的哪一段经历起了作用。
-
-## Selected work
+**Hi, I'm nanake-lab** — 独立开发者 · AI 研究者 · 数字生命探索者<br>
+我在做桌面数字生命 **Nemu** 与经历模型 **Echo Core**，关心真实经历如何在下次回应里起作用。
 
 <!-- public-data:start -->
 
-<a href="https://github.com/nanake-lab/nemu"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/nemu-dark.svg"><img width="232" alt="Nemu — A desktop companion shaped by what she remembers. Rust  ·  0 stars" src="./assets/nemu-light.svg"></picture></a>
-<a href="https://github.com/nanake-lab/nemu/tree/main/docs/echo-core"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/echo-core-dark.svg"><img width="232" alt="Echo Core — The state, memory and permissions inside Nemu. Nemu docs  ·  7 top-level files" src="./assets/echo-core-light.svg"></picture></a>
-<a href="https://github.com/nanake-lab/QO"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/qo-dark.svg"><img width="232" alt="QO — One local service for desktop and browser agent clients. Rust  ·  0 stars" src="./assets/qo-light.svg"></picture></a>
+<img alt="Activity Notes — 261 commits, 290 PRs, 23-day streak" src="./assets/stats.svg" width="406">&#160; <img alt="Language Palette — Rust 33.0%, Python 28.4%, TypeScript 24.6%, JavaScript 6.0%, C++ 3.5%, Other 4.4%" src="./assets/languages.svg" width="406">
 
-## GitHub stats
+### Featured Projects & Top Contributions
 
-**0** stars received across my public, non-fork project repositories.
-
-**261** commits · **288** pull requests · **0** issues opened · **0** pull request reviews
-
-Public contributions credited by GitHub, 29 Nov 2025 – 28 Nov 2026 UTC. This profile repository is excluded throughout.
-
-### Top contributions
-
-Public repositories ranked by the sum of the four contribution types.
-
-| Repository | Commits | PRs | Issues | Reviews |
-| :--- | ---: | ---: | ---: | ---: |
-| [nanake-lab/nemu](https://github.com/nanake-lab/nemu) | 250 | 278 | 0 | 0 |
-| [nanake-lab/QO](https://github.com/nanake-lab/QO) | 11 | 10 | 0 | 0 |
-
-### Most used languages
-
-<img src="./assets/languages.svg" alt="" width="720">
-
-**Rust** 33.2% · **Python** 29.0% · **TypeScript** 23.7% · **JavaScript** 6.2% · **C++** 3.5% · Other 4.4%
-
-Share of language bytes in my 2 public, non-fork project repositories, as measured by GitHub Linguist. Updated 28 Nov 2026 UTC.
+<p align="center"><a href="https://github.com/nanake-lab/nemu"><img alt="Nemu — 250c · 278pr" src="./assets/project-nemu.svg" width="268"></a>&#160; <a href="https://github.com/nanake-lab/nemu/tree/main/docs/echo-core"><img alt="Echo Core — 7 formal specs" src="./assets/project-echo.svg" width="268"></a>&#160; <a href="https://github.com/nanake-lab/QO"><img alt="QO — 11c · 12pr" src="./assets/project-qo.svg" width="268"></a></p>
 
 <!-- public-data:end -->
+
+### Current Focus
+
+- **Echo Core (`E2` 排练阶段)** — 排练运行时接线、模式 B 真实历史投影与 IRL 来源治理（[nemu](https://github.com/nanake-lab/nemu)）
+- **载体控制向量注入** — 基于 `Qwen3.5-4B` 验证显式残差控制向量 `m` 与确定性状态清理（[ADR 0034](https://github.com/nanake-lab/nemu/blob/main/docs/adr/0034-qwen35-4b-conditional-carrier.md)）
+- **QO 本地代理服务** — 构建 Rust `qo.v1` 本地后端、对话流与审批交付（[QO](https://github.com/nanake-lab/QO)）
+
+### Recent Activity
+
+<!-- recent-activity:start -->
+
+- `2026-11-28` — [QO#10](https://github.com/nanake-lab/QO/pull/10) · feat(QO-03 3/4): 审批与输入
+- `2026-11-28` — [QO#9](https://github.com/nanake-lab/QO/pull/9) · feat(QO-02 2/5): 服务后端
+- `2026-11-28` — [QO#8](https://github.com/nanake-lab/QO/pull/8) · feat(QO-03 2/4): 任务、会话与对话流
+- `2026-11-28` — [nemu#273](https://github.com/nanake-lab/nemu/pull/273) · feat(P5-53 2/4): 排练运行时处理与认证终端下行
+
+<!-- recent-activity:end -->
