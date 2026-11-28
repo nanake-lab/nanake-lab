@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="142" viewBox="0 0 720 142" role="img"><title>nanake-lab</title><g font-family="DejaVu Sans, Arial, sans-serif">
+    <rect x=".5" y=".5" width="719" height="141" rx="16" fill="#13182b" stroke="#394364"/>
+    <text x="32" y="63" font-size="40" font-weight="700" letter-spacing="-1.8" fill="#eff1ff">nanake-lab</text>
+    <text x="34" y="98" font-size="18" fill="#b4c0df">Desktop companions &amp; cognitive systems</text>
+    <g fill="none" stroke-width="2" stroke-linecap="round">
+      <path d="M486 71H676 M542 38V104 M611 38V104" stroke="#394364" stroke-dasharray="2 7"/>
+      <path d="M486 71H510 C535 71 521 40 547 40H574 C599 40 594 71 621 71H676" stroke="#8eacff"/>
+      <path d="M486 71H529 C553 71 550 102 574 102H594 C620 102 618 71 646 71H676" stroke="#bc9cf4"/>
+    </g>
+    <g fill="#13182b" stroke-width="2.5">
+      <circle cx="486" cy="71" r="4" stroke="#8eacff"/>
+      <circle cx="547" cy="40" r="4" stroke="#8eacff"/>
+      <circle cx="594" cy="102" r="4" stroke="#bc9cf4"/>
+      <circle cx="676" cy="71" r="5" stroke="#bc9cf4"/>
+    </g></g></svg>

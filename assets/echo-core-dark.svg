@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="134" viewBox="0 0 232 134" role="img"><title>Echo Core</title><g font-family="DejaVu Sans, Arial, sans-serif">
+    <rect x=".5" y=".5" width="231" height="133" rx="12" stroke="#394364" fill="#13182b"/>
+    <path d="M0 5H8L17 15H32 M8 5L17 5H32" transform="translate(181 17)" fill="none" stroke="#bc9cf4" stroke-width="2"/>
+    <text x="17" y="40" font-size="24" font-weight="700" fill="#eff1ff">Echo Core</text>
+    <g font-size="14" fill="#b4c0df">
+      <text x="18" y="67">The state, memory and</text>
+      <text x="18" y="86">permissions inside Nemu.</text>
+    </g>
+    <path d="M18 99H214" stroke="#394364"/>
+    <text x="18" y="120" font-size="12" font-weight="600" fill="#8eacff">Nemu docs  ·  7 top-level files</text></g></svg>
