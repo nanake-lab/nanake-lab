@@ -1,7 +1,7 @@
-<img alt="nanake-lab — Nemu &amp; Echo Core, lived memory and quiet continuity" src="./assets/banner.png" width="820">
+<img alt="nanake — Nemu &amp; Echo Core, memory as sediment, continuity as presence" src="./assets/banner.png" width="820">
 
-**I'm nanake** — 独立开发者 <br>
-我在做的项目：'数字生命' **Nemu** 与 **Echo Core**，关心真实经历如何在下次回应里起作用。
+**I'm nanake** — 独立开发者 · LLM研究 · 思维探索<br>
+我在做 **Nemu** 与 **Echo Core**。我想知道，当一段对话结束之后，什么值得被留下来，又会在下一次相遇时悄悄改变。
 
 <!-- public-data:start -->
 
