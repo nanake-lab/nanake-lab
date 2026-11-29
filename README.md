@@ -5,11 +5,11 @@
 
 <!-- public-data:start -->
 
-<img alt="Activity Notes — 261 commits, 290 PRs, 23-day streak" src="./assets/stats.svg" width="406">&#160; <img alt="Language Palette — Rust 33.0%, Python 28.4%, TypeScript 24.6%, JavaScript 6.0%, C++ 3.5%, Other 4.4%" src="./assets/languages.svg" width="406">
+<img alt="Activity Notes — 266 commits, 292 PRs, 24-day streak" src="./assets/stats.svg" width="406">&#160; <img alt="Language Palette — Rust 33.9%, Python 27.9%, TypeScript 24.5%, JavaScript 5.9%, C++ 3.4%, Other 4.4%" src="./assets/languages.svg" width="406">
 
 ### Featured Projects & Top Contributions
 
-<p align="center"><a href="https://github.com/nanake-lab/nemu"><img alt="Nemu — 250c · 278pr" src="./assets/project-nemu.svg" width="268"></a>&#160; <a href="https://github.com/nanake-lab/nemu/tree/main/docs/echo-core"><img alt="Echo Core — 7 formal specs" src="./assets/project-echo.svg" width="268"></a>&#160; <a href="https://github.com/nanake-lab/QO"><img alt="QO — 11c · 12pr" src="./assets/project-qo.svg" width="268"></a></p>
+<p align="center"><a href="https://github.com/nanake-lab/nemu"><img alt="Nemu — 252c · 278pr" src="./assets/project-nemu.svg" width="268"></a>&#160; <a href="https://github.com/nanake-lab/nemu/tree/main/docs/echo-core"><img alt="Echo Core — 7 formal specs" src="./assets/project-echo.svg" width="268"></a>&#160; <a href="https://github.com/nanake-lab/QO"><img alt="QO — 14c · 14pr" src="./assets/project-qo.svg" width="268"></a></p>
 
 <!-- public-data:end -->
 
@@ -23,9 +23,9 @@
 
 <!-- recent-activity:start -->
 
-- `2026-11-28` — [QO#10](https://github.com/nanake-lab/QO/pull/10) · feat(QO-03 3/4): 审批与输入
-- `2026-11-28` — [QO#9](https://github.com/nanake-lab/QO/pull/9) · feat(QO-02 2/5): 服务后端
-- `2026-11-28` — [QO#8](https://github.com/nanake-lab/QO/pull/8) · feat(QO-03 2/4): 任务、会话与对话流
-- `2026-11-28` — [nemu#273](https://github.com/nanake-lab/nemu/pull/273) · feat(P5-53 2/4): 排练运行时处理与认证终端下行
+- `2026-11-29` — [nemu#277](https://github.com/nanake-lab/nemu/pull/277) · feat(P5-53 3/4): 模式 B 从已提交前沿读取真实 H 投影
+- `2026-11-28` — [QO#13](https://github.com/nanake-lab/QO/pull/13) · feat(QO-02 4/6): Codex 审批与输入
+- `2026-11-28` — [nemu#276](https://github.com/nanake-lab/nemu/pull/276) · docs(DESIGN-SURFACE-01): 她的卡片
+- `2026-11-28` — [QO#11](https://github.com/nanake-lab/QO/pull/11) · feat(QO-03 4/4): 用量与收尾
 
 <!-- recent-activity:end -->
