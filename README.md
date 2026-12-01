@@ -5,11 +5,11 @@
 
 <!-- public-data:start -->
 
-<img alt="Activity Notes — 266 commits, 292 PRs, 24-day streak" src="./assets/stats.svg" width="406">&#160; <img alt="Language Palette — Rust 33.9%, Python 27.9%, TypeScript 24.5%, JavaScript 5.9%, C++ 3.4%, Other 4.4%" src="./assets/languages.svg" width="406">
+<img alt="Activity Notes — 274 commits, 302 PRs, 26-day streak" src="./assets/stats.svg" width="406">&#160; <img alt="Language Palette — Rust 34.7%, Python 27.7%, TypeScript 24.1%, JavaScript 5.8%, C++ 3.3%, Other 4.3%" src="./assets/languages.svg" width="406">
 
 ### Featured Projects & Top Contributions
 
-<p align="center"><a href="https://github.com/nanake-lab/nemu"><img alt="Nemu — 252c · 278pr" src="./assets/project-nemu.svg" width="268"></a>&#160; <a href="https://github.com/nanake-lab/nemu/tree/main/docs/echo-core"><img alt="Echo Core — 7 formal specs" src="./assets/project-echo.svg" width="268"></a>&#160; <a href="https://github.com/nanake-lab/QO"><img alt="QO — 14c · 14pr" src="./assets/project-qo.svg" width="268"></a></p>
+<p align="center"><a href="https://github.com/nanake-lab/nemu"><img alt="Nemu — 255c · 284pr" src="./assets/project-nemu.svg" width="268"></a>&#160; <a href="https://github.com/nanake-lab/nemu/tree/main/docs/echo-core"><img alt="Echo Core — 7 formal specs" src="./assets/project-echo.svg" width="268"></a>&#160; <a href="https://github.com/nanake-lab/QO"><img alt="QO — 19c · 18pr" src="./assets/project-qo.svg" width="268"></a></p>
 
 <!-- public-data:end -->
 
@@ -23,9 +23,9 @@
 
 <!-- recent-activity:start -->
 
-- `2026-11-29` — [nemu#277](https://github.com/nanake-lab/nemu/pull/277) · feat(P5-53 3/4): 模式 B 从已提交前沿读取真实 H 投影
-- `2026-11-28` — [QO#13](https://github.com/nanake-lab/QO/pull/13) · feat(QO-02 4/6): Codex 审批与输入
-- `2026-11-28` — [nemu#276](https://github.com/nanake-lab/nemu/pull/276) · docs(DESIGN-SURFACE-01): 她的卡片
-- `2026-11-28` — [QO#11](https://github.com/nanake-lab/QO/pull/11) · feat(QO-03 4/4): 用量与收尾
+- `2026-12-01` — [QO#19](https://github.com/nanake-lab/QO/pull/19) · feat(QO-02 8/8): 接线与实机
+- `2026-12-01` — [nemu#282](https://github.com/nanake-lab/nemu/pull/282) · feat(P5-53 4/6): 排练起点资源
+- `2026-12-01` — [nemu#280](https://github.com/nanake-lab/nemu/pull/280) · feat(REMOTE-01 1/2): 远端文字通道（传输）
+- `2026-12-01` — [QO#16](https://github.com/nanake-lab/QO/pull/16) · feat(QO-02 7/8): 工作目录
 
 <!-- recent-activity:end -->
