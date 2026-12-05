@@ -5,11 +5,11 @@
 
 <!-- public-data:start -->
 
-<img alt="Activity Notes — 278 commits, 304 PRs, 0-day streak" src="./assets/stats.svg" width="406">&#160; <img alt="Language Palette — Rust 34.9%, Python 27.7%, TypeScript 24.0%, JavaScript 5.8%, C++ 3.3%, Other 4.3%" src="./assets/languages.svg" width="406">
+<img alt="Activity Notes — 278 commits, 305 PRs, 1-day streak" src="./assets/stats.svg" width="406">&#160; <img alt="Language Palette — Rust 34.9%, Python 27.7%, TypeScript 24.0%, JavaScript 5.8%, C++ 3.3%, Other 4.3%" src="./assets/languages.svg" width="406">
 
 ### Featured Projects & Top Contributions
 
-<p align="center"><a href="https://github.com/nanake-lab/nemu"><img alt="Nemu — 258c · 285pr" src="./assets/project-nemu.svg" width="268"></a>&#160; <a href="https://github.com/nanake-lab/nemu/tree/main/docs/echo-core"><img alt="Echo Core — 7 formal specs" src="./assets/project-echo.svg" width="268"></a>&#160; <a href="https://github.com/nanake-lab/QO"><img alt="QO — 20c · 19pr" src="./assets/project-qo.svg" width="268"></a></p>
+<p align="center"><a href="https://github.com/nanake-lab/nemu"><img alt="Nemu — 258c · 286pr" src="./assets/project-nemu.svg" width="268"></a>&#160; <a href="https://github.com/nanake-lab/nemu/tree/main/docs/echo-core"><img alt="Echo Core — 7 formal specs" src="./assets/project-echo.svg" width="268"></a>&#160; <a href="https://github.com/nanake-lab/QO"><img alt="QO — 20c · 19pr" src="./assets/project-qo.svg" width="268"></a></p>
 
 <!-- public-data:end -->
 
