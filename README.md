@@ -5,7 +5,7 @@
 
 <!-- public-data:start -->
 
-<img alt="Activity Notes — 278 commits, 305 PRs, 1-day streak" src="./assets/stats.svg" width="406">&#160; <img alt="Language Palette — Rust 34.9%, Python 27.7%, TypeScript 24.0%, JavaScript 5.8%, C++ 3.3%, Other 4.3%" src="./assets/languages.svg" width="406">
+<img alt="Activity Notes — 278 commits, 305 PRs, 0-day streak" src="./assets/stats.svg" width="406">&#160; <img alt="Language Palette — Rust 34.9%, Python 27.7%, TypeScript 24.0%, JavaScript 5.8%, C++ 3.3%, Other 4.3%" src="./assets/languages.svg" width="406">
 
 ### Featured Projects & Top Contributions
 
